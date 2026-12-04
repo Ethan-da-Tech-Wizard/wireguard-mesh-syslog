@@ -1,16 +1,57 @@
 # WireGuard Mesh Syslog Receiver 📡
 
+[![CI](https://github.com/Ethan-da-Tech-Wizard/wireguard-mesh-syslog/actions/workflows/ci.yml/badge.svg)](https://github.com/Ethan-da-Tech-Wizard/wireguard-mesh-syslog/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Platform: Linux | WireGuard](https://img.shields.io/badge/Platform-Linux%20%7C%20WireGuard-informational.svg)](#architecture-mesh-isolated-log-ingestion--cwe-117-sanitization)
+[![Dependencies: Zero | Python Stdlib](https://img.shields.io/badge/Dependencies-Zero%20%7C%20Python%20Stdlib-brightgreen.svg)](https://docs.python.org/3/)
+[![Python: 3.10--3.13](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-brightgreen.svg)](https://docs.python.org/3/)
+[![Rule 16 Compliant](https://img.shields.io/badge/Comment_Density-%E2%89%A525%25-gold.svg)](MAGI_BIBLE.md)
+[![Magi Bible Verified](https://img.shields.io/badge/Magi_Bible-Verified-purple.svg)](MAGI_BIBLE.md)
+[![Lynis: LOGG-2154](https://img.shields.io/badge/Compliance-Lynis%20LOGG--2154-success.svg)](https://cisofy.com/lynis/controls/LOGG-2154/)
+
 A zero-dependency, local-first Python TCP syslog receiver engineered for private WireGuard mesh networks, remote node survivability, IP allowlist enforcement, and Lynis LOGG-2154 compliance.
 
 > *"I have a passion for coding with the help of AI to solve problems and to create things for fun because I can. To make that work at scale, AI agents need solid engineering foundations, deep documentation, and rigorous boundaries."*  
 > — **Ethan (TWU LLC)**
 
-[![CI](https://github.com/Ethan-da-Tech-Wizard/wireguard-mesh-syslog/actions/workflows/ci.yml/badge.svg)](https://github.com/Ethan-da-Tech-Wizard/wireguard-mesh-syslog/actions)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Python: 3.10--3.13](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-brightgreen.svg)](https://docs.python.org/3/)
-[![Rule 16 Compliant](https://img.shields.io/badge/Comment_Density-%E2%89%A525%25-gold.svg)](MAGI_BIBLE.md)
-[![Magi Bible Verified](https://img.shields.io/badge/Magi_Bible-Verified-purple.svg)](MAGI_BIBLE.md)
-[![Lynis: LOGG-2154](https://img.shields.io/badge/Compliance-Lynis%20LOGG--2154-success.svg)](https://cisofy.com/lynis/controls/LOGG-2154/)
+---
+
+## Why Use This? (Plain English)
+
+- **One safe hub for all your device logs:** Streams system logs from your laptops, edge devices, and servers over your encrypted WireGuard mesh into a single hub—so small local disks never fill up and crash.
+- **Zero heavy agents or cloud bills:** Runs on 100% Python standard library with no external packages, no Docker stack, and no paid SaaS log ingestion fees.
+- **Locked down by default:** Binds strictly to your private WireGuard IP, immediately drops unauthorized IPs before reading any payload, and strips terminal-injection (ANSI/CWE-117) attacks before writing logs to disk.
+
+---
+
+## 30-Second Quickstart
+
+**1. Start the receiver on your `<hub-node>` (WireGuard IP `10.200.0.1`):**
+
+```sh
+git clone https://github.com/Ethan-da-Tech-Wizard/wireguard-mesh-syslog.git
+cd wireguard-mesh-syslog
+
+# Inspect configured bind address and allowlisted mesh peers
+python3 -B scripts/mesh_log_receiver.py --status
+
+# Start listening on your private WireGuard interface
+python3 -B scripts/mesh_log_receiver.py --bind 10.200.0.1 --port 6514 --log-dir /var/log/mesh_syslog
+```
+
+**2. Forward logs from any `<laptop-node>` or edge server on the mesh:**
+
+```sh
+sudo cp rsyslog-client.conf /etc/rsyslog.d/50-mesh-syslog.conf
+sudo systemctl restart rsyslog
+logger -t mesh-audit "WireGuard mesh syslog test from $(hostname)"
+```
+
+**3. Run the hermetic unit test suite (no root or live WireGuard interface required):**
+
+```sh
+python3 -B -m unittest discover -s scripts -v
+```
 
 ---
 
@@ -75,26 +116,26 @@ Storage Policy:    /var/log/remote-mesh/%PEER%/%DATE%.log (Atomic Append)
 
 ---
 
-## Quick Start & Usage
+## Deployment & Hardening Details
 
-From the repository root:
+### CLI Options
 
 ```sh
-# 1. Inspect daemon configuration and runtime parameters
-python3 scripts/mesh_log_receiver.py --help
-python3 scripts/mesh_log_receiver.py --status
-
-# 2. Run receiver listening on configured WireGuard IP
-python3 scripts/mesh_log_receiver.py --bind 10.200.0.1 --port 6514 --log-dir /var/log/remote-mesh
-
-# 3. Test loopback ingestion and message framing
-python3 -m unittest discover -s scripts -v
+# Inspect all CLI flags and default paths
+python3 -B scripts/mesh_log_receiver.py --help
 ```
 
 ### Systemd Integration & Rsyslog Client
 
-* **Client Forwarding Config:** [rsyslog-client.conf](rsyslog-client.conf) forwards system events over the encrypted WireGuard link.
-* **Systemd Unit Files:** [systemd/mesh-syslog.service](systemd/) provisions hardened system-level process sandboxing (`ProtectSystem=strict`, `ProtectHome=read-only`).
+* **Client Forwarding Config:** [rsyslog-client.conf](rsyslog-client.conf) forwards RFC 3164 / RFC 5424 system events over the encrypted WireGuard link with disk-assisted queueing capped at `1g` to protect constrained edge disks from `ENOSPC`.
+* **Systemd Unit Files:** [systemd/twu-mesh-log-receiver.service](systemd/twu-mesh-log-receiver.service) and [systemd/user__twu-mesh-log-receiver.service](systemd/user__twu-mesh-log-receiver.service) provision hardened unprivileged execution (`NoNewPrivileges=true`, `UMask=0077`, `CPUQuota=25%`, `MemoryMax=512M`, `SIGHUP` log rotation).
+
+---
+
+## Security & Contributing
+
+* **Security Policy:** See [SECURITY.md](SECURITY.md) for the fail-closed threat model and private vulnerability reporting process.
+* **Contributing:** See [CONTRIBUTING.md](CONTRIBUTING.md) for zero-dependency rules, coding conventions, and local test commands.
 
 ---
 
