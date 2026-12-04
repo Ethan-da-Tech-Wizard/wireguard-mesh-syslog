@@ -7,8 +7,6 @@
 [![Platform: Linux | WireGuard](https://img.shields.io/badge/Platform-Linux%20%7C%20WireGuard-informational.svg)](#architecture-mesh-isolated-log-ingestion--cwe-117-sanitization)
 [![Dependencies: Zero | Python Stdlib](https://img.shields.io/badge/Dependencies-Zero%20%7C%20Python%20Stdlib-brightgreen.svg)](https://docs.python.org/3/)
 [![Python: 3.10--3.13](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-brightgreen.svg)](https://docs.python.org/3/)
-[![Rule 16 Compliant](https://img.shields.io/badge/Comment_Density-%E2%89%A525%25-gold.svg)](MAGI_BIBLE.md)
-[![Magi Bible Verified](https://img.shields.io/badge/Magi_Bible-Verified-purple.svg)](MAGI_BIBLE.md)
 [![Lynis: LOGG-2154](https://img.shields.io/badge/Compliance-Lynis%20LOGG--2154-success.svg)](https://cisofy.com/lynis/controls/LOGG-2154/)
 
 A zero-dependency, local-first Python TCP syslog receiver engineered for private WireGuard mesh networks, remote node survivability, IP allowlist enforcement, and Lynis LOGG-2154 compliance.
@@ -54,6 +52,12 @@ logger -t mesh-audit "WireGuard mesh syslog test from $(hostname)"
 ```sh
 python3 -B -m unittest discover -s scripts -v
 ```
+
+---
+
+## Live Execution Proof (Real Run)
+
+![Real live terminal run of wireguard-mesh-syslog](assets/live-run-screenshot.png)
 
 ---
 
