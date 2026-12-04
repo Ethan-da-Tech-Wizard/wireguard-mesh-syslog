@@ -1,3 +1,5 @@
+![wireguard-mesh-syslog](assets/hero-banner.svg)
+
 # WireGuard Mesh Syslog Receiver 📡
 
 [![CI](https://github.com/Ethan-da-Tech-Wizard/wireguard-mesh-syslog/actions/workflows/ci.yml/badge.svg)](https://github.com/Ethan-da-Tech-Wizard/wireguard-mesh-syslog/actions/workflows/ci.yml)
